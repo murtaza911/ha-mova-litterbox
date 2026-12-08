@@ -61,7 +61,9 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
     )
     if existing is None:
         await resources.async_create_item({"res_type": "module", "url": desired_url})
-    elif existing["url"] != desired_url or existing["res_type"] != "module":
+    # Stored resource items expose the resource type as "type"; "res_type" is
+    # only the input key accepted by async_create_item/async_update_item.
+    elif existing["url"] != desired_url or existing.get("type") != "module":
         await resources.async_update_item(
             existing["id"], {"res_type": "module", "url": desired_url}
         )
